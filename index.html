@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAHMUD SCORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
+header{background:#172733;padding:20px;text-align:center;border-bottom:2px solid #00d49b}
+h1{margin:0;color:#00d49b;font-size:27px}
+nav{display:flex;justify-content:space-around;background:#1b2b37;padding:14px}
+button{background:#00b98b;color:#071b17;border:0;border-radius:8px;padding:10px;font-weight:bold}
+main{padding:16px}
+input{width:100%;padding:13px;border-radius:8px;border:0;margin:10px 0;background:#263945;color:white}
+.card{background:#1b2b37;border-radius:12px;padding:16px;margin:12px 0}
+.muted{color:#a8b8c2;font-size:13px}
+.score{font-size:25px;font-weight:bold;text-align:center;margin:12px}
+.team{text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ MAHMUD SCORE</h1>
+<p class="muted">Futbol nəticələri və analiz mərkəzi</p>
+</header>
+<nav>
+<button onclick="show('games')">Oyunlar</button>
+<button onclick="show('analysis')">Analiz</button>
+<button onclick="show('favorites')">Favorilər</button>
+</nav>
+<main>
+<section id="games">
+<h2>Oyun axtarışı</h2>
+<input id="search" placeholder="Komanda və ya liqa axtar..." oninput="filterGames()">
+<div id="gameList"></div>
+</section>
+<section id="analysis" class="hidden">
+<h2>Matç statistikası</h2>
+<div class="card">
+<p>Ev komandasının son 15 ev oyununda vurduğu qollar:</p>
+<input id="home" type="number" placeholder="Məsələn: 28">
+<p>Qonaq komandasının son 15 səfər oyununda vurduğu qollar:</p>
+<input id="away" type="number" placeholder="Məsələn: 20">
+<button onclick="calculate()">Analiz et</button>
+<h3 id="result"></h3>
+</div>
+<p class="muted">Bu hesablamalar daxil etdiyin məlumatlara əsaslanır.</p>
+</section>
+<section id="favorites" class="hidden">
+<h2>Favori oyunlar</h2>
+<div id="favList">Hələ favori yoxdur.</div>
+</section>
+</main>
+<script>
+const games=[
+{league:"İspaniya • La Liga",home:"Barcelona",away:"Real Madrid",score:"— : —"},
+{league:"İngiltərə • Premier League",home:"Arsenal",away:"Chelsea",score:"— : —"},
+{league:"İtaliya • Serie A",home:"Inter",away:"Milan",score:"— : —"}
+];
+let favorites=[];
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="favorites")renderFav();
+}
+function render(list=games){
+document.getElementById("gameList").innerHTML=list.map((g,i)=>`
+<div class="card">
+<div class="muted">${g.league} • Nümunə oyun</div>
+<div class="score">${g.score}</div>
+<div class="team">${g.home} — ${g.away}</div>
+<p><button onclick="favorite(${i})">☆ Favoriyə əlavə et</button></p>
+</div>`).join("");
+}
+function filterGames(){
+let q=document.getElementById("search").value.toLowerCase();
+render(games.filter(g=>(g.home+g.away+g.league).toLowerCase().includes(q)));
+}
+function favorite(i){
+if(!favorites.includes(i))favorites.push(i);
+alert("Favorilərə əlavə edildi!");
+}
+function renderFav(){
+document.getElementById("favList").innerHTML=favorites.length?
+favorites.map(i=>`<div class="card">${games[i].home} — ${games[i].away}</div>`).join("")
+:"Hələ favori yoxdur.";
+}
+function calculate(){
+let h=Number(document.getElementById("home").value);
+let a=Number(document.getElementById("away").value);
+if(!h||!a){document.getElementById("result").innerText="Hər iki rəqəmi daxil et.";return;}
+document.getElementById("result").innerText=
+"Ev komandası orta qol: "+(h/15).toFixed(2)+
+"\nQonaq komandası orta qol: "+(a/15).toFixed(2)+
+"\nÜmumi orta qol: "+((h+a)/15).toFixed(2);
+}
+render();
+</script>
+</body>
+</html>
